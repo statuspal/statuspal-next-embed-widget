@@ -9,6 +9,7 @@ import {
 import Banner from './banner';
 import Badge from './badge';
 import testResponse from './test-response';
+import { wordingOf } from './wording';
 
 export const STATUSPAL_NEXT_BANNER_CONTAINER_ID =
   'statuspal-next-banner-container';
@@ -122,6 +123,7 @@ window.StatusPalNextWidget = {
   getConfig: (): ReturnType<typeof window.StatusPalNextWidget.getConfig> => {
     const {
       origin,
+      language,
       enabled: defaultEnabled = true,
       theme: defaultTheme = 'auto',
       banner = {},
@@ -141,6 +143,7 @@ window.StatusPalNextWidget = {
 
     return {
       origin: origin?.replace(/\/$/, ''),
+      language,
       globalEnabled: bannerEnabled || badgeEnabled,
       banner: {
         position: bannerPosition,
@@ -168,7 +171,10 @@ const renderWidget = async (
   let data: StatusResponse;
 
   try {
-    const response = await fetch(`${config.origin}/api/v1/status`);
+    const query = config.language
+      ? `?lang=${encodeURIComponent(config.language)}`
+      : '';
+    const response = await fetch(`${config.origin}/api/v1/status${query}`);
     const json = await response.json();
 
     if (!response.ok) {
@@ -227,6 +233,7 @@ const renderWidget = async (
         container.id = STATUSPAL_NEXT_BANNER_CONTAINER_ID;
         document.body.appendChild(container);
       }
+      container.lang = data.language ?? 'en';
       const renderRoot = ensureShadowRenderRoot(container);
       if (!isInitialRender) render(null, renderRoot); // Clear previous render
 
@@ -235,6 +242,8 @@ const renderWidget = async (
         <Banner
           notices={notices}
           services={data.services}
+          wording={wordingOf(data)}
+          language={data.language ?? 'en'}
           config={config}
           options={{
             ...options,
@@ -276,6 +285,7 @@ const renderWidget = async (
         'display:inline-flex;align-items:center;vertical-align:middle;line-height:0;margin-left:0.5rem;';
       badgeElement.appendChild(container);
     }
+    (container as HTMLElement).lang = data.language ?? 'en';
     const renderRoot = ensureShadowRenderRoot(container);
     if (!isInitialRender) render(null, renderRoot); // Clear previous render
 

@@ -12,6 +12,7 @@ declare interface Window {
     }) => void;
     getConfig: () => {
       origin?: string;
+      language?: string;
       globalEnabled: boolean;
       banner: {
         position: BannerPosition;
@@ -28,6 +29,8 @@ declare interface Window {
   };
   StatusPalNextWidgetConfig?: {
     origin?: string;
+    // A language the status page offers; otherwise the visitor's browser language, or the page's default.
+    language?: string;
     enabled?: boolean;
     theme?: Theme;
     demo?: boolean;

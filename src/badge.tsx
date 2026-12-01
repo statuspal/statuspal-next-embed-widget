@@ -1,10 +1,11 @@
 import { useRef } from 'preact/hooks';
 import { StatusResponse } from 'types/general';
+import { wordingOf } from './wording';
 import Tippy from '@tippyjs/react';
 import { statusColors } from './helpers';
 
 const Badge = ({
-  data: { status_page },
+  data,
   config: {
     badge: { placement, theme }
   },
@@ -29,16 +30,18 @@ const Badge = ({
     return theme;
   };
 
+  const { status_page } = data;
   const tooltipText = () => {
+    const { badge } = wordingOf(data);
     if (status_page.current_status.severity === 'major')
-      return 'Ongoing major incident';
+      return badge.major_incident;
     if (status_page.current_status.severity === 'minor')
-      return 'Ongoing minor incident';
+      return badge.minor_incident;
     if (status_page.current_status.notice_type === 'incident')
-      return 'Ongoing incident';
+      return badge.incident;
     if (status_page.current_status.notice_type === 'maintenance')
-      return 'Ongoing maintenance';
-    return 'All systems operational';
+      return badge.maintenance;
+    return badge.operational;
   };
   return (
     <Tippy
