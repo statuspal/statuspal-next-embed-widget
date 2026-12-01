@@ -46,6 +46,8 @@ export const durationUnit = (
   count: number
 ): string => {
   const forms = wording.durations[unit];
-  const category = new Intl.PluralRules(language).select(count);
+  // English forms the response didn't replace follow English plural rules.
+  const rules = forms === DEFAULT_WORDING.durations[unit] ? 'en' : language;
+  const category = new Intl.PluralRules(rules).select(count);
   return fill(forms[category] ?? forms.other, { count: String(count) });
 };
