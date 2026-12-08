@@ -40,11 +40,15 @@ The widget automatically appears when the page loads!
 
 ### Global Options
 
-| Option    | Default  | Description                              |
-| --------- | -------- | ---------------------------------------- |
-| `enabled` | `true`   | Global enable/disable for all components |
-| `theme`   | `'auto'` | `'auto'`, `'light'`, or `'dark'` theme   |
-| `demo`    | `false`  | Only used for demo previews              |
+| Option     | Default  | Description                                                                                            |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `enabled`  | `true`   | Global enable/disable for all components                                                               |
+| `theme`    | `'auto'` | `'auto'`, `'light'`, or `'dark'` theme                                                                 |
+| `language` | none     | A language code the status page offers, such as `'es'`; otherwise the browser's, or the page's default |
+| `demo`     | `false`  | Only used for demo previews                                                                            |
+
+The widget's labels come from the status page, in the language it answers in, including any wording the page
+customized. A status page that doesn't send them yet gets the English labels.
 
 ### Banner Options (`banner` object)
 

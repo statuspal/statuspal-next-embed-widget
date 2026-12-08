@@ -1,6 +1,7 @@
 import { Fragment } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { NoticeWithState, Service } from 'types/general';
+import { NoticeWithState, Service, Wording } from 'types/general';
+import { durationUnit, fill } from './wording';
 import { STATUSPAL_NEXT_CLOSE_BANNER_EVENT, dismissNotice } from './main';
 import ExclamationTriangleIcon from '@heroicons/react/24/solid/ExclamationTriangleIcon';
 import WrenchIcon from '@heroicons/react/24/solid/WrenchIcon';
@@ -16,6 +17,8 @@ dayjs.extend(duration);
 const Banner = ({
   notices,
   services,
+  wording,
+  language,
   config: {
     origin,
     banner: { position, theme }
@@ -24,6 +27,8 @@ const Banner = ({
 }: {
   notices: NoticeWithState[];
   services: Service[];
+  wording: Wording;
+  language: string;
   config: ReturnType<typeof window.StatusPalNextWidget.getConfig>;
   options?: { noEnterAnimation?: boolean };
 }) => {
@@ -105,29 +110,33 @@ const Banner = ({
     );
     const parts = [];
 
-    const formatUnit = (value: number, unit: string): string =>
-      value === 1 ? `${value} ${unit}` : `${value} ${unit}s`;
+    const formatUnit = (
+      value: number,
+      unit: keyof Wording['durations']
+    ): string => durationUnit(wording, language, unit, value);
 
     if (diff.asMinutes() < 1) {
-      parts.push(formatUnit(Math.max(0, diff.seconds()), 'second'));
+      parts.push(formatUnit(Math.max(0, diff.seconds()), 'seconds'));
     } else {
       const d = diff.days(),
         h = diff.hours(),
         m = diff.minutes();
 
-      if (d) parts.push(formatUnit(d, 'day'));
-      if (h) parts.push(formatUnit(h, 'hour'));
-      if (m) parts.push(formatUnit(m, 'minute'));
+      if (d) parts.push(formatUnit(d, 'days'));
+      if (h) parts.push(formatUnit(h, 'hours'));
+      if (m) parts.push(formatUnit(m, 'minutes'));
     }
 
     const duration = parts.join(' ');
+    const startsAt = dayjs(currentNotice.starts_at).format('YYYY-MM-DD HH:mm');
+    const timeWindow = (label: string) =>
+      `${label}: ${startsAt}${currentNotice.ends_at ? ` · ${wording.duration}: ${duration}` : ''}`;
 
-    if (currentNotice.state === 'planned')
-      return `Starts at: ${dayjs(currentNotice.starts_at).format('YYYY-MM-DD HH:mm')}${currentNotice.ends_at ? ` · Duration: ${duration}` : ''}`;
+    if (currentNotice.state === 'planned') return timeWindow(wording.starts_at);
 
     return currentNotice.notice_type === 'maintenance'
-      ? `Started at: ${dayjs(currentNotice.starts_at).format('YYYY-MM-DD HH:mm')}${currentNotice.ends_at ? ` · Duration: ${duration}` : ''}`
-      : `Ongoing for ${duration}`;
+      ? timeWindow(wording.started_at)
+      : fill(wording.ongoing_for, { duration });
   };
 
   return (
@@ -164,8 +173,8 @@ const Banner = ({
             <button
               className="btn btn-sm btn-ghost btn-circle transition-all opacity-60"
               onClick={closeBanner}
-              title="Close"
-              aria-label="Close banner"
+              title={wording.close}
+              aria-label={wording.close_banner}
             >
               <XMarkIcon className="size-5" />
             </button>
@@ -174,7 +183,7 @@ const Banner = ({
           <span className="leading-4">
             {Object.keys(currentNotice.affected_services).length ? (
               <Fragment>
-                Affected services:{' '}
+                {wording.affected_services}{' '}
                 <i>
                   {Object.entries(currentNotice.affected_services)
                     .map(
@@ -185,7 +194,7 @@ const Banner = ({
                 </i>
               </Fragment>
             ) : (
-              'No affected services'
+              wording.no_affected_services
             )}
           </span>
 
@@ -197,7 +206,7 @@ const Banner = ({
             target="_blank"
             rel="noreferrer"
           >
-            View latest updates
+            {wording.view_latest_updates}
           </a>
         </div>
       </div>
